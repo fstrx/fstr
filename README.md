@@ -21,6 +21,7 @@ Everything personal lives in `content/` — components never need touching for u
 | `content/interests.ts`  | interests, grouped by verb                                     |
 | `content/now.ts`        | the /now snapshot — edit list, bump `updated`                  |
 | `content/listening.ts`  | "on rotation" records                                          |
+| `content/writing.ts`    | blog posts + the stash (other stuff). post bodies: `content/posts/<slug>.mdx` |
 
 ## Layout
 
@@ -28,14 +29,14 @@ The site is a tmux-style workspace (`components/workspace.tsx`). The bottom bar 
 one window is visible at a time and the active one lives in the URL hash (`#projects`, `#shell`…).
 Each file window is split: generated source on the left (`lib/files.ts`), its render on the
 right (`components/renders.tsx`), both built from the same `/content` data so they never drift.
-On small screens the split becomes a `render | code` toggle. Window 7 is a live shell
+On small screens the split becomes a `render | code` toggle. Window 8 is a live shell
 (`lib/shell.ts`). All windows are server-rendered and hidden, so every section is in the HTML.
 
 Colours are CSS variables at the top of `app/globals.css` (dark + light).
 
 ## Domain
 
-No domain is hardcoded. Once you have one, set `NEXT_PUBLIC_SITE_URL` (see `.env.example`); that enables `metadataBase`, the canonical URL, and the sitemap.
+No domain is hardcoded. Once you have one, set `NEXT_PUBLIC_SITE_URL` (see `.env.example`); that enables `metadataBase`, the canonical URL, the sitemap, and the RSS feed (`/feed.xml`).
 
 ## Security
 

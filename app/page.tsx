@@ -1,6 +1,7 @@
 import { ConsoleHello } from "@/components/console-hello";
 import {
   AboutRender,
+  BlogRender,
   ExperienceRender,
   InterestsRender,
   NowRender,
@@ -25,6 +26,7 @@ export default function Home() {
             about: <AboutRender />,
             projects: <ProjectsRender />,
             experience: <ExperienceRender />,
+            blog: <BlogRender />,
             interests: <InterestsRender />,
             now: <NowRender />,
             security: <SecurityRender />,

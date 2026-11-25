@@ -94,7 +94,7 @@ export function Workspace({ renders, shell }: { renders: Record<FileId, React.Re
       const inCode = !!document.activeElement?.closest("[data-code-pane]");
 
       const n = Number(e.key);
-      // preventDefault so the key itself doesn't land in a just-focused input (e.g. 7 → shell)
+      // preventDefault so the key itself doesn't land in a just-focused input (e.g. 8 → shell)
       if (Number.isInteger(n) && n >= 1 && n <= WINDOW_IDS.length) {
         e.preventDefault();
         openWindow(WINDOW_IDS[n - 1]);

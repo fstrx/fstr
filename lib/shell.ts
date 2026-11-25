@@ -6,6 +6,7 @@
 
 import { experience } from "@/content/experience";
 import { projects } from "@/content/projects";
+import { entryHref, fmtDate, posts, stash } from "@/content/writing";
 import { activeSocials, site } from "@/content/site";
 import type { WindowId } from "./active-file";
 import { crtCommand } from "./crt";
@@ -30,6 +31,10 @@ const DIRS: Record<string, WindowId> = {
   work: "projects",
   experience: "experience",
   interests: "interests",
+  blog: "blog",
+  posts: "blog",
+  writing: "blog",
+  stash: "blog",
   now: "now",
   src: "about",
   links: "about",
@@ -44,7 +49,7 @@ function findFile(arg: string) {
 
 export const COMMANDS = [
   "help", "ls", "cat", "cd", "open", "whoami", "id", "neofetch", "projects",
-  "experience", "contact", "theme", "date", "pwd", "uname", "echo", "history", "clear",
+  "experience", "blog", "contact", "theme", "date", "pwd", "uname", "echo", "history", "clear",
 ];
 
 export function run(input: string, history: string[]): Result {
@@ -61,9 +66,10 @@ export function run(input: string, history: string[]): Result {
           { text: "available commands:", tone: "muted" },
           { text: "  ls              list files" },
           { text: "  cat <file>      open that file's window" },
-          { text: "  cd <dir>        projects · experience · interests · now · security · ~" },
+          { text: "  cd <dir>        projects · experience · blog · interests · now · security · ~" },
           { text: "  projects        list projects" },
           { text: "  experience      git log, but for jobs" },
+          { text: "  blog            posts + the stash" },
           { text: "  neofetch        system info, sort of" },
           { text: "  contact         ways to reach me" },
           { text: "  theme [light|dark]" },
@@ -118,6 +124,20 @@ export function run(input: string, history: string[]): Result {
           tone: p.link ? "green" : "fg",
         })),
       };
+
+    case "blog":
+    case "posts":
+    case "stash": {
+      const list = cmd === "stash" ? stash : cmd === "posts" ? posts : [...posts, ...stash];
+      if (!list.length) return { lines: [{ text: "nothing here yet.", tone: "muted" }] };
+      return {
+        lines: list.map((e) => ({
+          text: `${fmtDate(e.date).padEnd(12)} ${e.kind.padEnd(8)} ${e.title}`,
+          href: entryHref(e),
+          tone: e.kind === "post" ? "green" : "fg",
+        })),
+      };
+    }
 
     case "experience":
     case "git":

@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -43,6 +44,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    // the post index is a window on the homepage
+    return [{ source: "/blog", destination: "/#blog", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -53,4 +58,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// posts live in content/posts/*.mdx and are imported by app/blog/[slug]
+const withMDX = createMDX();
+
+export default withMDX(nextConfig);

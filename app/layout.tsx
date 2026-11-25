@@ -47,7 +47,9 @@ export const metadata: Metadata = {
     "Aedura",
     "Bhopal",
   ],
-  alternates: site.url ? { canonical: "/" } : undefined,
+  alternates: site.url
+    ? { canonical: "/", types: { "application/rss+xml": [{ url: "/feed.xml", title: `${site.alias} — posts` }] } }
+    : undefined,
   openGraph: {
     type: "profile",
     title,

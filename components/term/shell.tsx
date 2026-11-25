@@ -47,7 +47,7 @@ function Output({ line }: { line: Line }) {
     return (
       <a
         href={line.href}
-        target={line.href.startsWith("mailto:") ? undefined : "_blank"}
+        target={/^https?:/.test(line.href) ? "_blank" : undefined}
         rel="noopener noreferrer"
         className={`${cls} underline decoration-current/30 underline-offset-[3px] hover:decoration-current`}
       >

@@ -31,7 +31,7 @@ function HudToggle() {
 }
 
 /** section nav lives in the tmux bar at the bottom */
-export function SiteHeader() {
+export function SiteHeader({ hud = true }: { hud?: boolean }) {
   return (
     <header className="relative flex h-11 shrink-0 items-center gap-x-5 border-b border-line px-4">
       <span aria-hidden className="neon-rule pointer-events-none absolute inset-x-0 -bottom-px h-px" />
@@ -57,7 +57,7 @@ export function SiteHeader() {
           </a>
         ))}
       </nav>
-      <HudToggle />
+      {hud && <HudToggle />}
       <ThemeToggle />
     </header>
   );

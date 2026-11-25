@@ -6,10 +6,11 @@
 import { experience } from "@/content/experience";
 import { interests } from "@/content/interests";
 import { now } from "@/content/now";
+import { entryHref, posts, stash, type Entry } from "@/content/writing";
 import { projects } from "@/content/projects";
 import { activeSocials, site } from "@/content/site";
 
-export const FILE_IDS = ["about", "projects", "experience", "interests", "now", "security"] as const;
+export const FILE_IDS = ["about", "projects", "experience", "blog", "interests", "now", "security"] as const;
 export type FileId = (typeof FILE_IDS)[number];
 
 export type EditorFile = {
@@ -112,6 +113,38 @@ function experienceSource() {
   ].join("\n");
 }
 
+function blogSource() {
+  const entry = (e: Entry, withKind: boolean) => {
+    const lines = [`  {`];
+    if (withKind) lines.push(`    kind: ${s(e.kind)},`);
+    lines.push(`    title: ${s(e.title)},`, `    date: ${s(e.date)},`);
+    if (e.summary) lines.push(`    summary: ${s(e.summary)},`);
+    lines.push(`    tags: ${arr(e.tags)},`, `    href: ${s(entryHref(e))},`, `  },`);
+    return lines;
+  };
+
+  return [
+    `// blog.ts`,
+    `// longer writing up top. smaller stuff in the stash.`,
+    ``,
+    `type Entry = {`,
+    `  title: string;`,
+    `  date: string;`,
+    `  summary?: string;`,
+    `  tags: string[];`,
+    `  href: string;`,
+    `};`,
+    ``,
+    `export const posts: Entry[] = [`,
+    ...(posts.length ? posts.flatMap((e) => entry(e, false)) : [`  // nothing yet`]),
+    `];`,
+    ``,
+    `export const stash: (Entry & { kind: string })[] = [`,
+    ...(stash.length ? stash.flatMap((e) => entry(e, true)) : [`  // nothing yet`]),
+    `];`,
+  ].join("\n");
+}
+
 function interestsSource() {
   return [
     `// interests.ts`,
@@ -164,6 +197,7 @@ export const files: EditorFile[] = [
   { id: "about", name: "about.ts", path: "src/about.ts", dir: "src", lang: "ts", cursor: 4, source: aboutSource() },
   { id: "projects", name: "projects.ts", path: "src/projects.ts", dir: "src", lang: "ts", cursor: 12, source: projectsSource() },
   { id: "experience", name: "experience.ts", path: "src/experience.ts", dir: "src", lang: "ts", cursor: 11, source: experienceSource() },
+  { id: "blog", name: "blog.ts", path: "src/blog.ts", dir: "src", lang: "ts", cursor: 12, source: blogSource() },
   { id: "interests", name: "interests.ts", path: "src/interests.ts", dir: "src", lang: "ts", cursor: 4, source: interestsSource() },
   { id: "now", name: "now.ts", path: "src/now.ts", dir: "src", lang: "ts", cursor: 5, source: nowSource() },
   {

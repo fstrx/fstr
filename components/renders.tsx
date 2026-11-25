@@ -4,6 +4,7 @@ import { interests } from "@/content/interests";
 import { now } from "@/content/now";
 import { activeSocials, site } from "@/content/site";
 import { AsciiTorus } from "./ascii-torus";
+import { BlogIndex } from "./blog-index";
 import { Badge, Chip, code, DataRow, Shard, Signal } from "./cp";
 import { DecodeText } from "./decode-text";
 import { NowStatus } from "./now-status";
@@ -158,6 +159,12 @@ export function ExperienceRender() {
       </ol>
     </div>
   );
+}
+
+/* ── blog: transmissions + stash ─────────────────────────── */
+
+export function BlogRender() {
+  return <BlogIndex />;
 }
 
 /* ── interests: attribute slots ───────────────────────────── */

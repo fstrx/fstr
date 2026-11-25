@@ -1,0 +1,34 @@
+this is the first post here, so it's about the thing you're reading it on.
+
+## it's a terminal (sort of)
+
+the homepage is a tmux session. each window in the bar at the bottom is a section, and each section is split in two: a source file on the left, and what it "renders" to on the right. press `1`–`8` to jump between windows, `[` and `]` to cycle, and `:` to open a vim-style command line. there's also a shell window if you'd rather type.
+
+none of that is required. every window is a normal link, and everything works with a mouse.
+
+## the code on the left is real
+
+it isn't a screenshot or a hand-written copy. everything personal lives in a few typescript files under `content/`, and both panes are generated from them:
+
+```ts
+export const now = {
+  updated: "nov 2026",
+  items: ["building aedura", "exploring ai"],
+};
+```
+
+edit the data, and the source view and the render update together. they can't drift apart, because there's only one copy.
+
+## boring on purpose, underneath
+
+- next.js app router, typescript, tailwind, installed with bun
+- prerendered, so it's mostly static html
+- no analytics, no cookies, no third-party scripts
+- a strict content security policy and the usual security headers
+- a real [security.txt](/.well-known/security.txt), because i'd rather hear about bugs than read about them
+
+## posts
+
+this section is new. longer writing goes here; the "stash" next to it is for smaller stuff: configs, notes, links, whatever doesn't deserve a whole post.
+
+there are also a few things hidden in the command line. `:help` won't list them.
