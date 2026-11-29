@@ -58,6 +58,19 @@ export function applyNeon(level = neonLevel.get()) {
   document.documentElement.style.setProperty("--glow", String(NEON_SCALE[level] ?? 1));
 }
 
+/**
+ * UI skin. false = cyberpunk (default), true = eva: orange/purple/lime on
+ * warm black, heavy mincho title cards, hex grid. Applied as
+ * html[data-skin="eva"]; the head script in lib/theme.ts sets it pre-paint.
+ */
+export const evaSkin = createStore<boolean>("hud:eva", false, (v): v is boolean => typeof v === "boolean");
+
+export function setSkin(eva: boolean) {
+  evaSkin.set(eva);
+  if (eva) document.documentElement.setAttribute("data-skin", "eva");
+  else document.documentElement.removeAttribute("data-skin");
+}
+
 /** the right-hand HUD rail (wide screens only). closed until the visitor opens it */
 export const hudOpen = createStore<boolean>("hud:open", false, (v): v is boolean => typeof v === "boolean");
 
@@ -77,7 +90,7 @@ let cachedKey = "";
 function readTokens(): Tokens {
   const root = document.documentElement;
   // theme + crt classes fully determine the palette
-  const key = `${root.dataset.theme}|${root.className}`;
+  const key = `${root.dataset.theme}|${root.dataset.skin}|${root.className}`;
   if (cached && key === cachedKey) return cached;
   const css = getComputedStyle(root);
   const t = { ...FALLBACK };
@@ -89,7 +102,7 @@ function readTokens(): Tokens {
 
 function subscribeTokens(cb: () => void) {
   const mo = new MutationObserver(cb);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "data-skin"] });
   return () => mo.disconnect();
 }
 

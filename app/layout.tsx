@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Chakra_Petch, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Chakra_Petch, Instrument_Serif, JetBrains_Mono, Shippori_Mincho_B1 } from "next/font/google";
 import { site } from "@/content/site";
 import { Boot } from "@/components/boot";
 import { GlitchFX } from "@/components/glitch-fx";
@@ -23,6 +23,14 @@ const instrument = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
+});
+
+// eva skin title cards only; not preloaded, so it's fetched only when that skin is on
+const mincho = Shippori_Mincho_B1({
+  variable: "--font-mincho",
+  subsets: ["latin"],
+  weight: "800",
+  preload: false,
 });
 
 const title = `${site.name.toLowerCase()} — ${site.alias}`;
@@ -82,7 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme={DEFAULT_THEME}
       suppressHydrationWarning
-      className={`${jetbrains.variable} ${instrument.variable} ${chakra.variable} antialiased`}
+      className={`${jetbrains.variable} ${instrument.variable} ${chakra.variable} ${mincho.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

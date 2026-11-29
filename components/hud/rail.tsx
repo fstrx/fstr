@@ -1,7 +1,7 @@
 "use client";
 
 import { CRT_MODES, setCrt, useCrt } from "@/lib/crt";
-import { applyNeon, glitchLevel, hudOpen, neonLevel } from "@/lib/hud";
+import { applyNeon, evaSkin, glitchLevel, hudOpen, neonLevel, setSkin } from "@/lib/hud";
 import { setSplit, SPLIT_DEFAULT, SPLIT_MAX, SPLIT_MIN, useSplit } from "@/lib/split";
 import { Knob } from "./knob";
 import { BuildLoader, IdCard, Panel, Radar, Scope, Telemetry } from "./widgets";
@@ -60,6 +60,48 @@ function Controls() {
   );
 }
 
+const SKINS = [
+  { id: "cyber", eva: false, hint: "pink · cyan" },
+  { id: "eva", eva: true, hint: "orange · purple" },
+] as const;
+
+/** two-position skin selector */
+function SkinSwitch() {
+  const eva = evaSkin.use();
+  return (
+    <Panel title="skin" code="ui.theme">
+      <div role="radiogroup" aria-label="interface skin" className="grid grid-cols-2 gap-1.5">
+        {SKINS.map((s) => {
+          const on = s.eva === eva;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setSkin(s.eva)}
+              className={`chamfer-sm hud-label relative border px-2 py-2 text-left transition-colors ${
+                on
+                  ? "neon-box border-accent bg-accent text-bg"
+                  : "border-line-strong text-muted hover:border-accent/60 hover:text-fg"
+              }`}
+            >
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className={`size-1.5 ${on ? "animate-blink bg-bg" : "bg-line-strong"}`} />
+                {s.id}
+              </span>
+              <span className={`mt-1 block text-[8.5px] tracking-[0.08em] ${on ? "text-bg/75" : "text-faint"}`}>
+                {s.hint}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div aria-hidden className="hatch mt-2.5 h-1.5" />
+    </Panel>
+  );
+}
+
 /** right-hand HUD rail. wide screens only; toggled from the header or `:hud`. */
 export function HudRail() {
   const open = hudOpen.use();
@@ -77,6 +119,7 @@ export function HudRail() {
       </div>
       <IdCard />
       <Controls />
+      <SkinSwitch />
       <Telemetry />
       <Scope />
       <Radar />

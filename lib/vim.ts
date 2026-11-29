@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 import { openWindow } from "./active-file";
 import { crtCommand } from "./crt";
 import { glitch } from "./glitch";
-import { hudOpen } from "./hud";
+import { evaSkin, hudOpen, setSkin } from "./hud";
 import { matrixCommand } from "./matrix";
 import { files } from "./files";
 import { setTheme, toggleTheme } from "./theme";
@@ -57,6 +57,12 @@ export function runCommand(raw: string, ctx: { setLine: (n: number) => void }): 
     case "matrix":
     case "cmatrix":
       return matrixCommand();
+    case "skin": {
+      if (arg && arg !== "eva" && arg !== "cyber") return { text: `E474: invalid argument: ${arg} (eva · cyber)`, error: true };
+      const eva = arg ? arg === "eva" : !evaSkin.get();
+      setSkin(eva);
+      return { text: `skin: ${eva ? "eva" : "cyber"}` };
+    }
     case "hud": {
       const next = arg === "on" ? true : arg === "off" ? false : !hudOpen.get();
       hudOpen.set(next);
@@ -104,7 +110,7 @@ export function runCommand(raw: string, ctx: { setLine: (n: number) => void }): 
       return runCommand(`e ${arg}`, ctx);
     case "help":
     case "h":
-      return { text: ":e <file>  :ls  :<line>  :theme  :id  :whoami  :q   (there are a few more)" };
+      return { text: ":e <file>  :ls  :<line>  :theme  :skin  :id  :whoami  :q   (there are a few more)" };
     default:
       return { text: `E492: not an editor command: ${input}`, error: true };
   }

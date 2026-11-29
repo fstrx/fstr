@@ -46,6 +46,42 @@
   color-scheme: light;
 }
 
+/* eva skin (HUD → skin, or :skin eva): orange / unit purple / lime on warm
+   black. :where() keeps specificity at (0,1,1) so the CRT modes, defined
+   later with the same specificity, still win. */
+html[data-skin="eva"]:where(:not([data-theme="light"])) {
+  --bg: #080605;
+  --surface: #0c0907;
+  --raised: #130e0a;
+  --fg: #f3ece1;
+  --muted: #9c9082;
+  --faint: #5c5247;
+  --line: #2b1a0d;
+  --line-strong: #4d2c12;
+  --accent: #ff6a1a; /* warning orange */
+  --yellow: #ffb21a; /* amber readouts */
+  --green: #a6f23a; /* lime */
+  --amber: #ffb21a;
+  --blue: #a678ff; /* unit purple */
+  --selection: rgb(255 106 26 / 0.3);
+}
+html[data-skin="eva"]:where([data-theme="light"]) {
+  --bg: #f2ede3;
+  --surface: #f8f4ec;
+  --raised: #ebe4d6;
+  --fg: #141110;
+  --muted: #6b6157;
+  --faint: #a69c8f;
+  --line: #dfd5c4;
+  --line-strong: #c9b9a0;
+  --accent: #d9361a;
+  --yellow: #a35c00;
+  --green: #3f7d12;
+  --amber: #9a5800;
+  --blue: #5b2bb0;
+  --selection: rgb(217 54 26 / 0.16);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -586,4 +622,46 @@ html.mz-wait [data-mz-root] {
   20% { opacity: 0.55; }
   30% { opacity: 1; }
   100% { mask-size: 100% 100%; opacity: 1; }
+}
+
+/* ── eva skin: decorations ─────────────────────────────────
+   tokens are up top; this is the stuff colour alone can't do. */
+
+/* title cards: heavy, tight mincho instead of instrument serif */
+html[data-skin="eva"] {
+  --font-instrument: var(--font-mincho), "Hiragino Mincho ProN", "Yu Mincho", ui-serif, serif;
+}
+html[data-skin="eva"] .font-serif {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+/* faint honeycomb behind everything */
+html[data-skin="eva"] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36.37' height='63'%3E%3Cpath d='M18.19 0 36.37 10.5v21L18.19 42 0 31.5v-21zM18.19 42v21' fill='none' stroke='%23ff6a1a' stroke-opacity='.07'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+html[data-skin="eva"][data-theme="light"] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36.37' height='63'%3E%3Cpath d='M18.19 0 36.37 10.5v21L18.19 42 0 31.5v-21zM18.19 42v21' fill='none' stroke='%23d9361a' stroke-opacity='.09'/%3E%3C/svg%3E");
+}
+
+/* hatching becomes hazard tape */
+html[data-skin="eva"] .hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 80%, transparent) 0 3px,
+    transparent 3px 7px
+  );
+}
+html[data-skin="eva"] .hatch-faint {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 22%, transparent) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+/* hairlines run orange → purple */
+html[data-skin="eva"] .neon-rule {
+  background: linear-gradient(90deg, var(--accent), var(--blue) 45%, transparent 90%);
 }

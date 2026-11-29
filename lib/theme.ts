@@ -4,7 +4,7 @@ export const THEME_KEY = "theme";
 export const DEFAULT_THEME: Theme = "dark";
 
 /** Runs in <head> before first paint so there's no theme flash. */
-export const themeScript = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+export const themeScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(localStorage.getItem("hud:eva")==="true")d.setAttribute("data-skin","eva")}catch(e){}})()`;
 
 export function getTheme(): Theme {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";

@@ -11,7 +11,7 @@ import { activeSocials, site } from "@/content/site";
 import type { WindowId } from "./active-file";
 import { crtCommand } from "./crt";
 import { glitch } from "./glitch";
-import { hudOpen } from "./hud";
+import { evaSkin, hudOpen, setSkin } from "./hud";
 import { matrixCommand } from "./matrix";
 import { files } from "./files";
 
@@ -49,7 +49,7 @@ function findFile(arg: string) {
 
 export const COMMANDS = [
   "help", "ls", "cat", "cd", "open", "whoami", "id", "neofetch", "projects",
-  "experience", "blog", "contact", "theme", "date", "pwd", "uname", "echo", "history", "clear",
+  "experience", "blog", "contact", "theme", "skin", "date", "pwd", "uname", "echo", "history", "clear",
 ];
 
 export function run(input: string, history: string[]): Result {
@@ -73,6 +73,7 @@ export function run(input: string, history: string[]): Result {
           { text: "  neofetch        system info, sort of" },
           { text: "  contact         ways to reach me" },
           { text: "  theme [light|dark]" },
+          { text: "  skin [eva|cyber]  swap the interface skin" },
           { text: "  whoami · id · date · pwd · uname · echo · history · clear" },
           { text: "the tmux bar below does all of this with clicks. this is just for fun.", tone: "muted" },
         ],
@@ -212,6 +213,12 @@ export function run(input: string, history: string[]): Result {
       return { lines: [{ text: "it's 2026. try nvim.", tone: "muted" }] };
 
     // easter eggs (unlisted). impure on purpose: they touch the DOM directly.
+    case "skin": {
+      if (arg && arg !== "eva" && arg !== "cyber") return { lines: [{ text: "usage: skin [eva|cyber]", tone: "accent" }] };
+      const eva = arg ? arg === "eva" : !evaSkin.get();
+      setSkin(eva);
+      return { lines: [{ text: `skin: ${eva ? "eva" : "cyber"}`, tone: "muted" }] };
+    }
     case "hud": {
       const next = arg === "on" ? true : arg === "off" ? false : !hudOpen.get();
       hudOpen.set(next);
