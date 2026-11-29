@@ -58,8 +58,8 @@ export function applyNeon(level = neonLevel.get()) {
   document.documentElement.style.setProperty("--glow", String(NEON_SCALE[level] ?? 1));
 }
 
-/** the right-hand HUD rail (wide screens only) */
-export const hudOpen = createStore<boolean>("hud:open", true, (v): v is boolean => typeof v === "boolean");
+/** the right-hand HUD rail (wide screens only). closed until the visitor opens it */
+export const hudOpen = createStore<boolean>("hud:open", false, (v): v is boolean => typeof v === "boolean");
 
 /* ── live theme colours for canvases ─────────────────────── */
 
