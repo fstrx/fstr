@@ -555,3 +555,35 @@ html.crt-amber {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── materialize: content builds itself as it comes into view ──
+   lib/materialize.ts sets these attributes; html.mz-wait comes from
+   an inline head script and is removed once roots are attached.   */
+
+html.mz-wait [data-mz-root] {
+  visibility: hidden;
+}
+[data-mz="0"],
+[data-mzf="0"] {
+  opacity: 0;
+}
+[data-mz-fx] .mz-zone {
+  color: var(--accent);
+  text-shadow: 0 0 calc(6px * var(--glow, 1)) color-mix(in srgb, var(--accent) 55%, transparent);
+}
+[data-mz-fx] .mz-ghost {
+  opacity: 0;
+}
+/* frames draw top → bottom in hard steps, with a flicker on arrival */
+[data-mzf="1"] {
+  mask-image: linear-gradient(#000, #000);
+  mask-repeat: no-repeat;
+  animation: mz-frame 440ms steps(8, end) both;
+}
+@keyframes mz-frame {
+  0% { mask-size: 100% 0%; opacity: 0.4; }
+  12% { opacity: 1; }
+  20% { opacity: 0.55; }
+  30% { opacity: 1; }
+  100% { mask-size: 100% 100%; opacity: 1; }
+}

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Chip, code, Shard } from "@/components/cp";
+import { Materialize } from "@/components/materialize";
 import { PostKeys } from "@/components/post-keys";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/content/site";
@@ -86,7 +87,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       </div>
 
       <main id="main" className="@container flex-1">
-        <article className="mx-auto w-full max-w-[720px] px-4 pt-8 pb-16 sm:px-8 sm:pt-12">
+        <Materialize as="article" className="mx-auto w-full max-w-[720px] px-4 pt-8 pb-16 sm:px-8 sm:pt-12">
           <Link
             href="/#blog"
             className="hud-label group inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent"
@@ -145,7 +146,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
               </nav>
             )}
           </footer>
-        </article>
+        </Materialize>
       </main>
 
       <div className="flex h-7 shrink-0 items-stretch border-t border-line bg-raised text-[11px]">

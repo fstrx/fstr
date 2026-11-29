@@ -16,3 +16,10 @@ export function markBooted() {
   } catch {}
   document.documentElement.classList.remove("booting");
 }
+
+/**
+ * Materialize gate (lib/materialize.ts): hide [data-mz-root] content before
+ * hydration so it doesn't flash in fully built and then rebuild. Removed as
+ * soon as the roots attach; 4s fail-safe for no-JS.
+ */
+export const materializeScript = `(function(){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(localStorage.getItem("hud:glitch")==="0")return;var d=document.documentElement;d.classList.add("mz-wait");setTimeout(function(){d.classList.remove("mz-wait")},4000)}catch(e){}})()`;

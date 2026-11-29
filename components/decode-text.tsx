@@ -36,7 +36,7 @@ export function DecodeText({ text, duration = 900, className }: { text: string; 
   }, [text, duration]);
 
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} data-mz-skip className={className}>
       {text}
     </span>
   );

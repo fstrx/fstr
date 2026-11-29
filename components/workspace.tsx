@@ -9,6 +9,7 @@ import { highlight } from "@/lib/highlight";
 import { useSplit } from "@/lib/split";
 import { runCommand, type Message } from "@/lib/vim";
 import { CodeView, Ruler } from "./editor/code-view";
+import { Materialize } from "./materialize";
 import { Splitter } from "./splitter";
 
 /**
@@ -278,7 +279,7 @@ function FileWindow({
           </PaneHeader>
           <div className="scroll-quiet min-h-0 flex-1 overflow-auto">
             {/* @container: render layouts respond to the pane width, not the viewport */}
-            <div className="@container mx-auto max-w-[760px] px-4 py-8 sm:px-10 sm:py-12">{children}</div>
+            <Materialize className="@container mx-auto max-w-[760px] px-4 py-8 sm:px-10 sm:py-12">{children}</Materialize>
           </div>
         </div>
       </div>

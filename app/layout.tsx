@@ -3,7 +3,7 @@ import { Chakra_Petch, Instrument_Serif, JetBrains_Mono } from "next/font/google
 import { site } from "@/content/site";
 import { Boot } from "@/components/boot";
 import { GlitchFX } from "@/components/glitch-fx";
-import { bootScript } from "@/lib/boot";
+import { bootScript, materializeScript } from "@/lib/boot";
 import { DEFAULT_THEME, themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -87,6 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: materializeScript }} />
       </head>
       <body className="min-h-dvh">
         <a

@@ -22,13 +22,13 @@ export function NowStatus() {
         <span className="text-fg">{site.location.toLowerCase()}</span>
       </Cell>
       <Cell label="local time">
-        <time suppressHydrationWarning className="text-accent tabular-nums">
+        <time suppressHydrationWarning data-mz-skip className="text-accent tabular-nums">
           {time}
         </time>{" "}
         <span className="text-muted">{site.timezoneLabel.toLowerCase()}</span>
       </Cell>
       <Cell label="status">
-        <span suppressHydrationWarning className="text-fg">
+        <span suppressHydrationWarning data-mz-skip className="text-fg">
           {status}
         </span>
       </Cell>

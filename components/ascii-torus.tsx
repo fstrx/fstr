@@ -127,6 +127,7 @@ export function AsciiTorus() {
       </div>
 
       <pre
+        data-mz-skip
         ref={preRef}
         aria-hidden
         className="drafting overflow-hidden px-3 py-4 text-center text-[7.5px] leading-[1.15] text-blue/75 select-none sm:text-[9px] lg:text-[8.5px] xl:text-[9.5px]"

@@ -34,6 +34,10 @@ On small screens the split becomes a `render | code` toggle. Window 8 is a live 
 
 Colours are CSS variables at the top of `app/globals.css` (dark + light).
 
+Render panes and blog posts "materialize" as they come into view: frames draw in and text types in
+behind a band of ascii glyphs (`lib/materialize.ts`). Layout never shifts, crawlers get plain HTML, and it's
+off under reduced motion or with the GLITCH knob at 0. Add `data-mz-skip` to anything that animates its own text.
+
 ## Domain
 
 No domain is hardcoded. Once you have one, set `NEXT_PUBLIC_SITE_URL` (see `.env.example`); that enables `metadataBase`, the canonical URL, the sitemap, and the RSS feed (`/feed.xml`).
