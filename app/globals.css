@@ -279,6 +279,10 @@ body {
 .chamfer {
   clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 }
+/* flat-topped hexagon (consensus cores) */
+.hex {
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
 /* angled right edge, like a tab */
 .slant-r {
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
@@ -664,4 +668,28 @@ html[data-skin="eva"] .hatch-faint {
 /* hairlines run orange → purple */
 html[data-skin="eva"] .neon-rule {
   background: linear-gradient(90deg, var(--accent), var(--blue) 45%, transparent 90%);
+}
+
+/* hex frames: cut corners become hexagons, tabs become hex-ended tags */
+html[data-skin="eva"] .chamfer {
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
+html[data-skin="eva"] .chamfer-sm {
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+}
+html[data-skin="eva"] .slant-r {
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+}
+html[data-skin="eva"] .cp-badge {
+  padding-left: 10px;
+}
+/* outlined tags lose their border on the points, so give them a tint */
+html[data-skin="eva"] .cp-badge:not(.cp-solid) {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+/* panel notches become little hex cells */
+html[data-skin="eva"] .cp-notch {
+  width: 10px;
+  height: 9px;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
 }

@@ -24,7 +24,7 @@ export function Panel({
   return (
     <section className={`hud-corners relative px-3 pt-2.5 pb-3 ${className}`} aria-label={title}>
       <header className="mb-2.5 flex items-center gap-2">
-        <span aria-hidden className="h-2.5 w-1 bg-accent" />
+        <span aria-hidden className="cp-notch h-2.5 w-1 bg-accent" />
         <h3 className="hud-label text-fg">{title}</h3>
         <span aria-hidden className="hatch-faint h-2 flex-1" />
         {code && <span className="hud-label text-faint">{code}</span>}
@@ -313,6 +313,116 @@ export function BuildLoader() {
         <span className="text-muted">co-founder &amp; cto</span>
         <span className="hud-label text-yellow">in progress</span>
       </p>
+    </Panel>
+  );
+}
+
+/* ── consensus: three cores vote (eva skin) ───────────────── */
+
+const CORES = [
+  { id: "sys-1", name: "systems" },
+  { id: "sec-2", name: "security" },
+  { id: "ai-3", name: "ai" },
+] as const;
+
+/** [systems, security, ai] — majority wins */
+const QUERIES: [string, [boolean, boolean, boolean]][] = [
+  ["ship to prod?", [true, true, true]],
+  ["rewrite it in rust?", [true, true, false]],
+  ["deploy on a friday?", [true, false, false]],
+  ["trust user input?", [false, false, false]],
+  ["start another side project?", [true, false, true]],
+  ["read the docs first?", [false, true, true]],
+  ["go to sleep?", [false, false, false]],
+];
+
+const STEP_MS = 650;
+const HOLD_MS = 3200;
+
+function useConsensus() {
+  const [q, setQ] = useState(0);
+  const [shown, setShown] = useState(0); // cores that have voted
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let t: number;
+    if (reduced) {
+      // no staged reveal: show the full vote, change query slowly
+      t = window.setTimeout(() => {
+        setShown(3);
+        if (shown === 3) setQ((i) => (i + 1) % QUERIES.length);
+      }, shown === 3 ? 6000 : 0);
+    } else if (shown < 3) {
+      t = window.setTimeout(() => setShown((n) => n + 1), shown === 0 ? 900 : STEP_MS);
+    } else {
+      t = window.setTimeout(() => {
+        setShown(0);
+        setQ((i) => (i + 1) % QUERIES.length);
+      }, HOLD_MS);
+    }
+    return () => window.clearTimeout(t);
+  }, [shown, q]);
+
+  return { query: QUERIES[q], shown };
+}
+
+/** hexagonal node; outer layer is the border, inner is inset 1px */
+function Core({ id, vote, className }: { id: string; vote: boolean | null; className: string }) {
+  const tone = vote === null ? "bg-line-strong" : vote ? "bg-green" : "bg-accent";
+  const fill =
+    vote === null
+      ? "bg-raised"
+      : vote
+        ? "bg-[color-mix(in_srgb,var(--green)_15%,var(--surface))]"
+        : "bg-[color-mix(in_srgb,var(--accent)_15%,var(--surface))]";
+  const text = vote === null ? "text-faint" : vote ? "text-green neon-text" : "text-accent neon-text";
+  return (
+    <div className={`hex absolute h-[46px] w-[92px] p-px transition-colors ${tone} ${className}`}>
+      <div className={`hex flex h-full flex-col items-center justify-center ${fill}`}>
+        <span className="hud-label text-[9.5px] text-fg">{id}</span>
+        <span className={`hud-label text-[9px] ${text}`}>
+          {vote === null ? <span className="animate-blink">· · ·</span> : vote ? "approve" : "deny"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function Consensus() {
+  const { query, shown } = useConsensus();
+  const [text, votes] = query;
+  const done = shown === 3;
+  const yes = votes.filter(Boolean).length;
+  const passed = yes >= 2;
+
+  return (
+    <Panel title="consensus" code="3 cores">
+      <div className="relative mx-auto h-[112px] w-[232px] max-w-full" role="img" aria-label={`three cores voting on: ${text}`}>
+        <svg aria-hidden viewBox="0 0 232 112" className="absolute inset-0 size-full">
+          <g stroke="var(--line-strong)" strokeWidth="1" strokeDasharray="3 3" fill="none">
+            <path d="M116 46 L46 66 M116 46 L186 66 M92 89 L140 89" />
+          </g>
+        </svg>
+        <Core id={CORES[0].id} vote={shown > 0 ? votes[0] : null} className="top-0 left-[70px]" />
+        <Core id={CORES[1].id} vote={shown > 1 ? votes[1] : null} className="bottom-0 left-0" />
+        <Core id={CORES[2].id} vote={shown > 2 ? votes[2] : null} className="right-0 bottom-0" />
+      </div>
+      <div className="mt-3 border-t border-line pt-2" aria-live="polite">
+        <p className="flex gap-1.5 text-[11px]">
+          <span className="hud-label text-faint">query</span>
+          <span className="truncate text-fg">{text}</span>
+        </p>
+        <p className="mt-1.5 flex items-center justify-between">
+          <span className="hud-label text-faint tabular-nums">{done ? `${yes}/3 in favour` : `deliberating ${shown}/3`}</span>
+          <span
+            className={`hud-label slant-r py-[1px] pr-3 pl-2.5 text-[9.5px] ${
+              !done ? "bg-line-strong text-muted" : passed ? "bg-green text-bg" : "bg-accent text-bg"
+            }`}
+          >
+            {!done ? "pending" : passed ? "accepted" : "rejected"}
+          </span>
+        </p>
+      </div>
     </Panel>
   );
 }

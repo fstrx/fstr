@@ -38,7 +38,7 @@ export function Shard({
       <div className="chamfer h-full bg-surface">
         {(title || code || badge) && (
           <header className="flex items-center gap-2 border-b border-line px-4 py-2">
-            <span aria-hidden className="h-3 w-[3px] bg-accent" />
+            <span aria-hidden className="cp-notch h-3 w-[3px] bg-accent" />
             {title && <span className="hud-label shrink-0 text-fg">{title}</span>}
             {badge}
             <span aria-hidden className="hatch-faint h-2 min-w-2 flex-1" />
@@ -86,7 +86,7 @@ export function Badge({
   }[tone];
   return (
     <span
-      className={`hud-label slant-r inline-flex shrink-0 items-center gap-1.5 py-[1px] pr-3 pl-1.5 text-[9.5px] ${solid ? "" : "border"} ${color}`}
+      className={`cp-badge hud-label slant-r inline-flex shrink-0 items-center gap-1.5 py-[1px] pr-3 pl-1.5 text-[9.5px] ${solid ? "cp-solid" : "border"} ${color}`}
     >
       {pulse && <span aria-hidden className="size-1.5 animate-blink bg-current" />}
       {children}

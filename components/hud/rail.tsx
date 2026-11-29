@@ -4,7 +4,7 @@ import { CRT_MODES, setCrt, useCrt } from "@/lib/crt";
 import { applyNeon, evaSkin, glitchLevel, hudOpen, neonLevel, setSkin } from "@/lib/hud";
 import { setSplit, SPLIT_DEFAULT, SPLIT_MAX, SPLIT_MIN, useSplit } from "@/lib/split";
 import { Knob } from "./knob";
-import { BuildLoader, IdCard, Panel, Radar, Scope, Telemetry } from "./widgets";
+import { BuildLoader, Consensus, IdCard, Panel, Radar, Scope, Telemetry } from "./widgets";
 
 function Controls() {
   const glitch = glitchLevel.use();
@@ -105,6 +105,7 @@ function SkinSwitch() {
 /** right-hand HUD rail. wide screens only; toggled from the header or `:hud`. */
 export function HudRail() {
   const open = hudOpen.use();
+  const eva = evaSkin.use();
   if (!open) return null;
 
   return (
@@ -120,6 +121,7 @@ export function HudRail() {
       <IdCard />
       <Controls />
       <SkinSwitch />
+      {eva && <Consensus />}
       <Telemetry />
       <Scope />
       <Radar />
