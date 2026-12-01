@@ -82,6 +82,41 @@ html[data-skin="eva"]:where([data-theme="light"]) {
   --selection: rgb(217 54 26 / 0.16);
 }
 
+/* sync skin: cyber + eva fused. cyber's violet night, pink + cyan neon;
+   eva's orange for numbers/hazard, lime for go, amber for selection. */
+html[data-skin="sync"]:where(:not([data-theme="light"])) {
+  --bg: #0a0710;
+  --surface: #0e0a16;
+  --raised: #150f20;
+  --fg: #efe9f5;
+  --muted: #968ca8;
+  --faint: #574d68;
+  --line: #23182f;
+  --line-strong: #3b2552;
+  --accent: #ff2e88; /* hot pink */
+  --yellow: #ffb21a; /* eva amber: selected */
+  --green: #b4ff39; /* eva lime */
+  --amber: #ff7a1a; /* eva orange: numbers */
+  --blue: #3ef0ff; /* cyber cyan */
+  --selection: rgb(255 46 136 / 0.3);
+}
+html[data-skin="sync"]:where([data-theme="light"]) {
+  --bg: #f1eef6;
+  --surface: #f8f6fb;
+  --raised: #e9e4f1;
+  --fg: #17121f;
+  --muted: #6a6078;
+  --faint: #a89fb5;
+  --line: #ded6ea;
+  --line-strong: #c7b9da;
+  --accent: #d1146a;
+  --yellow: #a35c00;
+  --green: #3f7d12;
+  --amber: #c2410c;
+  --blue: #0a7d99;
+  --selection: rgb(209 20 106 / 0.16);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -632,10 +667,10 @@ html.mz-wait [data-mz-root] {
    tokens are up top; this is the stuff colour alone can't do. */
 
 /* title cards: heavy, tight mincho instead of instrument serif */
-html[data-skin="eva"] {
+html:is([data-skin="eva"], [data-skin="sync"]) {
   --font-instrument: var(--font-mincho), "Hiragino Mincho ProN", "Yu Mincho", ui-serif, serif;
 }
-html[data-skin="eva"] .font-serif {
+html:is([data-skin="eva"], [data-skin="sync"]) .font-serif {
   font-weight: 800;
   letter-spacing: -0.035em;
 }
@@ -677,19 +712,68 @@ html[data-skin="eva"] .chamfer {
 html[data-skin="eva"] .chamfer-sm {
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
 }
-html[data-skin="eva"] .slant-r {
+html:is([data-skin="eva"], [data-skin="sync"]) .slant-r {
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
 }
-html[data-skin="eva"] .cp-badge {
+html:is([data-skin="eva"], [data-skin="sync"]) .cp-badge {
   padding-left: 10px;
 }
 /* outlined tags lose their border on the points, so give them a tint */
-html[data-skin="eva"] .cp-badge:not(.cp-solid) {
+html:is([data-skin="eva"], [data-skin="sync"]) .cp-badge:not(.cp-solid) {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 /* panel notches become little hex cells */
-html[data-skin="eva"] .cp-notch {
+html:is([data-skin="eva"], [data-skin="sync"]) .cp-notch {
   width: 10px;
   height: 9px;
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+/* ── sync skin: decorations ────────────────────────────────
+   shares eva's mincho, hex tags + notches (above); keeps cyber's
+   chamfered cards. what's its own: */
+
+/* title cards: eva's mincho, permanently RGB-split like a cyber feed */
+html[data-skin="sync"] .font-serif {
+  text-shadow:
+    calc(-1.5px * min(var(--glow, 1), 1.5)) 0 color-mix(in srgb, var(--accent) 60%, transparent),
+    calc(1.5px * min(var(--glow, 1), 1.5)) 0 color-mix(in srgb, var(--blue) 50%, transparent);
+}
+
+/* hex grid washed in neon: pink at the top, cyan at the bottom */
+html[data-skin="sync"] body {
+  background-image:
+    linear-gradient(180deg, rgb(255 46 136 / 0.06), transparent 35%, transparent 70%, rgb(62 240 255 / 0.05)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36.37' height='63'%3E%3Cpath d='M18.19 0 36.37 10.5v21L18.19 42 0 31.5v-21zM18.19 42v21' fill='none' stroke='%23b06bff' stroke-opacity='.08'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+html[data-skin="sync"][data-theme="light"] body {
+  background-image:
+    linear-gradient(180deg, rgb(209 20 106 / 0.05), transparent 35%, transparent 70%, rgb(10 125 153 / 0.05)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36.37' height='63'%3E%3Cpath d='M18.19 0 36.37 10.5v21L18.19 42 0 31.5v-21zM18.19 42v21' fill='none' stroke='%236b3fa0' stroke-opacity='.1'/%3E%3C/svg%3E");
+}
+
+/* hazard tape in both colours: pink / orange */
+html[data-skin="sync"] .hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 85%, transparent) 0 3px,
+    transparent 3px 6px,
+    color-mix(in srgb, var(--amber) 85%, transparent) 6px 9px,
+    transparent 9px 12px
+  );
+}
+html[data-skin="sync"] .hatch-faint {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 20%, transparent) 0 2px,
+    transparent 2px 6px,
+    color-mix(in srgb, var(--amber) 20%, transparent) 6px 8px,
+    transparent 8px 12px
+  );
+}
+
+/* hairlines: pink → orange → cyan */
+html[data-skin="sync"] .neon-rule {
+  background: linear-gradient(90deg, var(--accent), var(--amber) 30%, var(--blue) 60%, transparent 92%);
 }

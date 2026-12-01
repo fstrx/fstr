@@ -1,10 +1,10 @@
 "use client";
 
 import { CRT_MODES, setCrt, useCrt } from "@/lib/crt";
-import { applyNeon, evaSkin, glitchLevel, hudOpen, neonLevel, setSkin } from "@/lib/hud";
+import { applyNeon, glitchLevel, hudOpen, neonLevel, setSkin, skin as skinStore, type Skin } from "@/lib/hud";
 import { setSplit, SPLIT_DEFAULT, SPLIT_MAX, SPLIT_MIN, useSplit } from "@/lib/split";
 import { Knob } from "./knob";
-import { BuildLoader, Consensus, IdCard, Panel, Radar, Scope, Telemetry } from "./widgets";
+import { BuildLoader, Consensus, IdCard, Panel, Radar, Scope, SyncMeter, Telemetry } from "./widgets";
 
 function Controls() {
   const glitch = glitchLevel.use();
@@ -60,27 +60,28 @@ function Controls() {
   );
 }
 
-const SKINS = [
-  { id: "cyber", eva: false, hint: "pink · cyan" },
-  { id: "eva", eva: true, hint: "orange · purple" },
-] as const;
+const SKIN_OPTIONS: { id: Skin; hint: string }[] = [
+  { id: "cyber", hint: "neon" },
+  { id: "sync", hint: "fused" },
+  { id: "eva", hint: "hazard" },
+];
 
-/** two-position skin selector */
+/** three-position skin selector: cyber · sync (both) · eva */
 function SkinSwitch() {
-  const eva = evaSkin.use();
+  const current = skinStore.use();
   return (
     <Panel title="skin" code="ui.theme">
-      <div role="radiogroup" aria-label="interface skin" className="grid grid-cols-2 gap-1.5">
-        {SKINS.map((s) => {
-          const on = s.eva === eva;
+      <div role="radiogroup" aria-label="interface skin" className="grid grid-cols-3 gap-1.5">
+        {SKIN_OPTIONS.map((s) => {
+          const on = s.id === current;
           return (
             <button
               key={s.id}
               type="button"
               role="radio"
               aria-checked={on}
-              onClick={() => setSkin(s.eva)}
-              className={`chamfer-sm hud-label relative border px-2 py-2 text-left transition-colors ${
+              onClick={() => setSkin(s.id)}
+              className={`chamfer-sm hud-label relative border px-1.5 py-2 text-left transition-colors ${
                 on
                   ? "neon-box border-accent bg-accent text-bg"
                   : "border-line-strong text-muted hover:border-accent/60 hover:text-fg"
@@ -105,7 +106,7 @@ function SkinSwitch() {
 /** right-hand HUD rail. wide screens only; toggled from the header or `:hud`. */
 export function HudRail() {
   const open = hudOpen.use();
-  const eva = evaSkin.use();
+  const current = skinStore.use();
   if (!open) return null;
 
   return (
@@ -121,7 +122,8 @@ export function HudRail() {
       <IdCard />
       <Controls />
       <SkinSwitch />
-      {eva && <Consensus />}
+      {current === "sync" && <SyncMeter />}
+      {current !== "cyber" && <Consensus />}
       <Telemetry />
       <Scope />
       <Radar />

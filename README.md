@@ -32,9 +32,11 @@ right (`components/renders.tsx`), both built from the same `/content` data so th
 On small screens the split becomes a `render | code` toggle. Window 8 is a live shell
 (`lib/shell.ts`). All windows are server-rendered and hidden, so every section is in the HTML.
 
-Colours are CSS variables at the top of `app/globals.css` (dark + light). There's a second skin, **eva**
-(orange / purple / lime, heavy mincho title cards, hex grid, hazard tape), switched from the HUD's skin panel,
-`:skin` or the shell's `skin`; it's `html[data-skin="eva"]` overriding the same tokens.
+Colours are CSS variables at the top of `app/globals.css` (dark + light). Three skins, switched
+from the HUD's skin panel, `:skin [cyber|sync|eva]` or the shell's `skin`: **cyber** (default), **eva** (orange /
+purple / lime, hex frames, mincho title cards, hazard tape, a consensus panel) and **sync**, the two fused
+(cyber's violet night + pink/cyan neon, eva's hex tags, mincho and hazard tape, RGB-split title cards, a sync
+ratio gauge that tracks how much the visitor interacts). Each is `html[data-skin]` overriding the same tokens.
 
 Render panes and blog posts "materialize" as they come into view: frames draw in and text types in
 behind a band of ascii glyphs (`lib/materialize.ts`). Layout never shifts, crawlers get plain HTML, and it's

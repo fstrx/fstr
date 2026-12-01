@@ -6,7 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 
-function createStore<T extends number | boolean>(key: string, fallback: T, valid: (v: unknown) => v is T) {
+function createStore<T extends number | boolean | string>(key: string, fallback: T, valid: (v: unknown) => v is T) {
   const listeners = new Set<() => void>();
   let value: T | null = null;
 
@@ -59,16 +59,30 @@ export function applyNeon(level = neonLevel.get()) {
 }
 
 /**
- * UI skin. false = cyberpunk (default), true = eva: orange/purple/lime on
- * warm black, heavy mincho title cards, hex grid. Applied as
- * html[data-skin="eva"]; the head script in lib/theme.ts sets it pre-paint.
+ * UI skin, applied as html[data-skin]; the head script in lib/theme.ts sets
+ * it pre-paint.
+ *   cyber  neon pink/cyan, chamfers, glitch (default, no attribute)
+ *   eva    orange/purple/lime on warm black, hex frames, mincho title cards
+ *   sync   the two fused: cyber's night + neon, eva's hex + hazard + mincho
  */
-export const evaSkin = createStore<boolean>("hud:eva", false, (v): v is boolean => typeof v === "boolean");
+export const SKINS = ["cyber", "sync", "eva"] as const;
+export type Skin = (typeof SKINS)[number];
+const isSkin = (v: unknown): v is Skin => typeof v === "string" && (SKINS as readonly string[]).includes(v);
 
-export function setSkin(eva: boolean) {
-  evaSkin.set(eva);
-  if (eva) document.documentElement.setAttribute("data-skin", "eva");
-  else document.documentElement.removeAttribute("data-skin");
+export const skin = createStore<Skin>("hud:skin", "cyber", isSkin);
+
+export function setSkin(next: Skin) {
+  skin.set(next);
+  if (next === "cyber") document.documentElement.removeAttribute("data-skin");
+  else document.documentElement.setAttribute("data-skin", next);
+}
+
+/** `skin` command: no arg cycles, otherwise validates */
+export function skinCommand(arg: string): { text: string; error?: boolean } {
+  if (arg && !isSkin(arg)) return { text: `unknown skin: ${arg} (${SKINS.join(" · ")})`, error: true };
+  const next = arg ? (arg as Skin) : SKINS[(SKINS.indexOf(skin.get()) + 1) % SKINS.length];
+  setSkin(next);
+  return { text: `skin: ${next}` };
 }
 
 /** the right-hand HUD rail (wide screens only). closed until the visitor opens it */

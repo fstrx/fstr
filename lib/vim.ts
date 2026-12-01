@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 import { openWindow } from "./active-file";
 import { crtCommand } from "./crt";
 import { glitch } from "./glitch";
-import { evaSkin, hudOpen, setSkin } from "./hud";
+import { hudOpen, skinCommand } from "./hud";
 import { matrixCommand } from "./matrix";
 import { files } from "./files";
 import { setTheme, toggleTheme } from "./theme";
@@ -57,12 +57,8 @@ export function runCommand(raw: string, ctx: { setLine: (n: number) => void }): 
     case "matrix":
     case "cmatrix":
       return matrixCommand();
-    case "skin": {
-      if (arg && arg !== "eva" && arg !== "cyber") return { text: `E474: invalid argument: ${arg} (eva · cyber)`, error: true };
-      const eva = arg ? arg === "eva" : !evaSkin.get();
-      setSkin(eva);
-      return { text: `skin: ${eva ? "eva" : "cyber"}` };
-    }
+    case "skin":
+      return skinCommand(arg);
     case "hud": {
       const next = arg === "on" ? true : arg === "off" ? false : !hudOpen.get();
       hudOpen.set(next);

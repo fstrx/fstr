@@ -426,3 +426,76 @@ export function Consensus() {
     </Panel>
   );
 }
+
+/* ── sync ratio (sync skin): how engaged the visitor is ───── */
+
+const SYNC_FLOOR = 24;
+
+/** rises with real interaction (scroll, keys, clicks, window switches), decays when idle */
+function useSyncRatio() {
+  const [ratio, setRatio] = useState(SYNC_FLOOR + 12);
+  useEffect(() => {
+    let value = SYNC_FLOOR + 12;
+    let lastScroll = 0;
+    const bump = (n: number) => {
+      value = Math.min(100, value + n);
+    };
+    const onScroll = () => {
+      const now = performance.now();
+      if (now - lastScroll < 120) return;
+      lastScroll = now;
+      bump(1.5);
+    };
+    const onKey = () => bump(3);
+    const onPointer = () => bump(4);
+    const onHash = () => bump(8);
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onHash);
+    const id = window.setInterval(() => {
+      value = Math.max(SYNC_FLOOR, value - 0.35);
+      setRatio(value);
+    }, 250);
+    return () => {
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("popstate", onHash);
+      window.clearInterval(id);
+    };
+  }, []);
+  return ratio;
+}
+
+export function SyncMeter() {
+  const ratio = useSyncRatio();
+  const lit = Math.round((ratio / 100) * 20);
+  const [label, tone] =
+    ratio >= 90 ? ["overdrive", "text-accent"] : ratio >= 65 ? ["synced", "text-green"] : ratio >= 40 ? ["nominal", "text-blue"] : ["unstable", "text-amber"];
+
+  return (
+    <Panel title="sync ratio" code="visitor">
+      <div className="flex items-end justify-between">
+        <p className="neon-text font-display text-[26px] leading-none font-semibold text-yellow tabular-nums">
+          {ratio.toFixed(1)}
+          <span className="ml-0.5 text-[13px]">%</span>
+        </p>
+        <span className={`hud-label ${tone} ${ratio >= 90 ? "animate-blink" : ""}`}>{label}</span>
+      </div>
+      <div className="mt-2.5 flex gap-[2px]" aria-hidden>
+        {Array.from({ length: 20 }, (_, i) => (
+          <span
+            key={i}
+            className={`h-2.5 flex-1 ${
+              i < lit ? (i >= 18 ? "bg-accent" : i >= 13 ? "bg-green" : i >= 8 ? "bg-blue" : "bg-amber") : "bg-line"
+            }`}
+          />
+        ))}
+      </div>
+      <p className="mt-2 text-[10px] text-faint">scroll, click, type, switch windows. idle and it drifts.</p>
+    </Panel>
+  );
+}
