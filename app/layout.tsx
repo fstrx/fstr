@@ -89,6 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme={DEFAULT_THEME}
+      data-skin="sync" /* default skin; the head script swaps in a saved one */
       suppressHydrationWarning
       className={`${jetbrains.variable} ${instrument.variable} ${chakra.variable} ${mincho.variable} antialiased`}
     >

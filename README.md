@@ -33,8 +33,8 @@ On small screens the split becomes a `render | code` toggle. Window 8 is a live 
 (`lib/shell.ts`). All windows are server-rendered and hidden, so every section is in the HTML.
 
 Colours are CSS variables at the top of `app/globals.css` (dark + light). Three skins, switched
-from the HUD's skin panel, `:skin [cyber|sync|eva]` or the shell's `skin`: **cyber** (default), **eva** (orange /
-purple / lime, hex frames, mincho title cards, hazard tape, a consensus panel) and **sync**, the two fused
+from the HUD's skin panel, `:skin [cyber|sync|eva]` or the shell's `skin`: **cyber**, **eva** (orange /
+purple / lime, hex frames, mincho title cards, hazard tape, a consensus panel) and **sync** (the default), the two fused
 (cyber's violet night + pink/cyan neon, eva's hex tags, mincho and hazard tape, RGB-split title cards, a sync
 ratio gauge that tracks how much the visitor interacts). Each is `html[data-skin]` overriding the same tokens.
 

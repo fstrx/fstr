@@ -61,20 +61,21 @@ export function applyNeon(level = neonLevel.get()) {
 /**
  * UI skin, applied as html[data-skin]; the head script in lib/theme.ts sets
  * it pre-paint.
- *   cyber  neon pink/cyan, chamfers, glitch (default, no attribute)
+ *   sync   the two fused: cyber's night + neon, eva's hex + hazard + mincho (default)
+ *   cyber  neon pink/cyan, chamfers, glitch (the base tokens in globals.css)
  *   eva    orange/purple/lime on warm black, hex frames, mincho title cards
- *   sync   the two fused: cyber's night + neon, eva's hex + hazard + mincho
  */
 export const SKINS = ["cyber", "sync", "eva"] as const;
 export type Skin = (typeof SKINS)[number];
 const isSkin = (v: unknown): v is Skin => typeof v === "string" && (SKINS as readonly string[]).includes(v);
 
-export const skin = createStore<Skin>("hud:skin", "cyber", isSkin);
+export const DEFAULT_SKIN: Skin = "sync";
+export const skin = createStore<Skin>("hud:skin", DEFAULT_SKIN, isSkin);
 
 export function setSkin(next: Skin) {
   skin.set(next);
-  if (next === "cyber") document.documentElement.removeAttribute("data-skin");
-  else document.documentElement.setAttribute("data-skin", next);
+  // cyber is the base palette, so data-skin="cyber" matches no overrides
+  document.documentElement.setAttribute("data-skin", next);
 }
 
 /** `skin` command: no arg cycles, otherwise validates */
