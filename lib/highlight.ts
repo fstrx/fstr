@@ -25,7 +25,13 @@ const KEYWORDS = new Set([
   "as", "satisfies", "return", "function", "new", "readonly", "extends",
   "keyof", "typeof", "default", "if", "else",
 ]);
-const CONSTANTS = new Set(["true", "false", "null", "undefined"]);
+/** for ```rust blocks in posts */
+const RUST_KEYWORDS = new Set([
+  "fn", "pub", "let", "mut", "impl", "struct", "enum", "trait", "type", "use", "mod", "crate",
+  "self", "Self", "super", "unsafe", "static", "const", "for", "in", "while", "loop", "match",
+  "if", "else", "return", "as", "where", "move", "ref", "dyn", "async", "await", "extern",
+]);
+const CONSTANTS = new Set(["true", "false", "null", "undefined", "None", "Some", "Ok", "Err"]);
 const BUILTIN_TYPES = new Set(["string", "number", "boolean", "Record", "Array"]);
 
 const RULES: [kind: "comment" | "string" | "number" | "ident" | "space" | "punct", re: RegExp][] = [
@@ -39,7 +45,7 @@ const RULES: [kind: "comment" | "string" | "number" | "ident" | "space" | "punct
 
 const LINK_RE = /^(https?:\/\/|mailto:)/;
 
-function tokenizeLine(line: string): Token[] {
+function tokenizeLine(line: string, keywords: Set<string> = KEYWORDS): Token[] {
   const tokens: Token[] = [];
   let i = 0;
 
@@ -58,8 +64,9 @@ function tokenizeLine(line: string): Token[] {
       switch (kind) {
         case "ident":
           // `from: "2025-10"` is a key, not the keyword
-          if (/^\s*\??:/.test(rest)) type = "property";
-          else if (KEYWORDS.has(value)) type = "keyword";
+          // (but not a rust path: `libc::prctl`)
+          if (/^\s*\??:(?!:)/.test(rest)) type = "property";
+          else if (keywords.has(value)) type = "keyword";
           else if (CONSTANTS.has(value)) type = "constant";
           else if (/^\s*\(/.test(rest)) type = "function";
           else if (BUILTIN_TYPES.has(value) || /^[A-Z]/.test(value)) type = "type";
@@ -110,6 +117,8 @@ function tokenizeTxtLine(line: string): Token[] {
   return [{ type: "property", value: m[1] }, { type: "punct", value: m[2] }, value];
 }
 
-export function highlight(source: string, lang: "ts" | "txt" = "ts"): Token[][] {
-  return source.split("\n").map(lang === "txt" ? tokenizeTxtLine : tokenizeLine);
+export function highlight(source: string, lang: "ts" | "txt" | "rust" = "ts"): Token[][] {
+  if (lang === "txt") return source.split("\n").map(tokenizeTxtLine);
+  const kw = lang === "rust" ? RUST_KEYWORDS : KEYWORDS;
+  return source.split("\n").map((l) => tokenizeLine(l, kw));
 }

@@ -40,7 +40,11 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 /** words in the raw mdx, for a read-time estimate */
 function readMinutes(slug: string) {
   const raw = readFileSync(path.join(process.cwd(), "content/posts", `${slug}.mdx`), "utf8");
-  const words = raw.replace(/```[\s\S]*?```/g, "").split(/\s+/).filter(Boolean).length;
+  const words = raw
+    .replace(/^---[\s\S]*?\n---/, "") // frontmatter
+    .replace(/```[\s\S]*?```/g, "")
+    .split(/\s+/)
+    .filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));
 }
 
@@ -111,7 +115,8 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
               className="glitch mt-5 font-serif text-[44px] leading-[1] tracking-[-0.01em] text-fg @md:text-[60px]"
             >
               {e.title}
-              <span className="text-accent">.</span>
+              {/* the accent full stop, unless the title already ends in punctuation */}
+              {!/[.!?]$/.test(e.title) && <span className="text-accent">.</span>}
             </h1>
             {e.summary && <p className="mt-5 max-w-[58ch] text-[14px] leading-[1.75] text-muted">{e.summary}</p>}
             <div className="mt-5 flex flex-wrap gap-2">

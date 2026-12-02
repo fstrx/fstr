@@ -7,12 +7,15 @@ import { highlight } from "@/lib/highlight";
  * Required by @next/mdx in the app router.
  */
 
-const HIGHLIGHTABLE = new Set(["ts", "tsx", "js", "jsx", "typescript", "javascript", "json"]);
+const TS_LIKE = new Set(["ts", "tsx", "js", "jsx", "typescript", "javascript", "json", "toml"]);
+const RUST = new Set(["rust", "rs"]);
 
 function CodeBlock({ lang, source }: { lang: string; source: string }) {
-  const lines = HIGHLIGHTABLE.has(lang)
-    ? highlight(source, "ts")
-    : source.split("\n").map((l) => (l ? [{ type: "plain" as const, value: l }] : []));
+  const lines = RUST.has(lang)
+    ? highlight(source, "rust")
+    : TS_LIKE.has(lang)
+      ? highlight(source, "ts")
+      : source.split("\n").map((l) => (l ? [{ type: "plain" as const, value: l }] : []));
   return (
     <figure className="chamfer my-7 bg-line-strong p-px">
       <div className="chamfer bg-surface">
@@ -93,6 +96,14 @@ const components: MDXComponents = {
       {children}
     </blockquote>
   ),
+  table: ({ children }) => (
+    <div className="scroll-quiet my-7 overflow-x-auto border border-line-strong">
+      <table className="w-full border-collapse text-left text-[13px]">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => <thead className="bg-raised">{children}</thead>,
+  th: ({ children }) => <th className="hud-label border-b border-line-strong px-4 py-2 text-faint">{children}</th>,
+  td: ({ children }) => <td className="border-b border-line px-4 py-2.5 align-top text-muted">{children}</td>,
   hr: () => (
     <hr aria-hidden className="my-10 h-2 border-0 bg-[repeating-linear-gradient(90deg,var(--line-strong)_0_6px,transparent_6px_10px)]" />
   ),

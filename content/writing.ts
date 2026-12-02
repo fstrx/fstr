@@ -27,6 +27,15 @@ export type LocalEntry = Base & { slug: string };
 const entries: Entry[] = [
   {
     kind: "post",
+    slug: "rust-is-memory-safe-your-secrets-arent",
+    title: "Rust is memory safe. Your secrets aren't.",
+    date: "2026-12-02",
+    summary:
+      "the memory-hardening story of commx: why a memory-safe language still leaks keys, and what it takes to make a process forget on purpose.",
+    tags: ["rust", "security", "memory", "commx"],
+  },
+  {
+    kind: "post",
     slug: "hello-world",
     title: "hello, world",
     date: "2026-11-25",

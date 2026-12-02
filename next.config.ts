@@ -58,7 +58,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-// posts live in content/posts/*.mdx and are imported by app/blog/[slug]
-const withMDX = createMDX();
+// posts live in content/posts/*.mdx and are imported by app/blog/[slug].
+// plugins by name (turbopack can't take functions): frontmatter is parsed
+// out of the rendered body, gfm adds tables / strikethrough / autolinks.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ["remark-frontmatter", "remark-gfm"],
+  },
+});
 
 export default withMDX(nextConfig);
