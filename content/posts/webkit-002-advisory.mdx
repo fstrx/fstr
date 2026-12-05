@@ -5,7 +5,7 @@
 | Reporter | fstr (authorized local source-level audit), with help from a Claude Code session |
 | Date | 2026-12-05 |
 
-This was found independently during a casual source audit of the OSS tag
+This was found independently during a source audit of the OSS tag
 [`WebKit-7624.2.5.11.4`](https://github.com/apple-oss-distributions/WebKit/tree/WebKit-7624.2.5.11.4) (snapshot `2a36545b`) on 2026-12-05. I noticed the
 shared storage registries accept client-supplied identifiers without checking the
 sending connection's authority, went upstream the same day to check whether it was
@@ -161,6 +161,11 @@ exactly as predicted:
 
 This is the cross-origin access demonstrated end-to-end on a real build, and its
 disappearance under the fix.
+
+The harness that drives both builds and runs the test is here:
+[`webkit-002-repro.sh`](/webkit-002-repro.sh). It does a depth-2 fetch of just those
+two commits, builds each `--debug`, and runs the one regression test; it touches only
+storage it creates in a temp directory. Dry-runs by default (`--go` to build).
 
 The test: a victim page (`https://good.example/`) creates an OPFS file and, by
 listing its directory, emits a `GetHandleNames` IPC; the harness captures the
