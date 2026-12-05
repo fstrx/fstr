@@ -9,11 +9,14 @@ import { highlight } from "@/lib/highlight";
 
 const TS_LIKE = new Set(["ts", "tsx", "js", "jsx", "typescript", "javascript", "json", "toml"]);
 const RUST = new Set(["rust", "rs"]);
+const CPP = new Set(["cpp", "c++", "cc", "c", "h", "hpp", "objc", "objective-c"]);
 
 function CodeBlock({ lang, source }: { lang: string; source: string }) {
   const lines = RUST.has(lang)
     ? highlight(source, "rust")
-    : TS_LIKE.has(lang)
+    : CPP.has(lang)
+      ? highlight(source, "cpp")
+      : TS_LIKE.has(lang)
       ? highlight(source, "ts")
       : source.split("\n").map((l) => (l ? [{ type: "plain" as const, value: l }] : []));
   return (
@@ -98,7 +101,12 @@ const components: MDXComponents = {
   ),
   table: ({ children }) => (
     <div className="scroll-quiet my-7 overflow-x-auto border border-line-strong">
-      <table className="w-full border-collapse text-left text-[13px]">{children}</table>
+      {/* every column but the last stays on one line (hashes, dates, ids) and the wrapper scrolls
+          sideways when the table is wider than the post, instead of cells crushing into slivers.
+          an all-empty header row is hidden. */}
+      <table className="w-full border-collapse text-left text-[13px] [&_code]:whitespace-nowrap [&_code]:[overflow-wrap:normal] [&_thead:not(:has(th:not(:empty)))]:hidden [&_td:last-child]:min-w-[14rem] [&_td:not(:last-child)]:whitespace-nowrap [&_th]:whitespace-nowrap">
+        {children}
+      </table>
     </div>
   ),
   thead: ({ children }) => <thead className="bg-raised">{children}</thead>,
@@ -108,7 +116,10 @@ const components: MDXComponents = {
     <hr aria-hidden className="my-10 h-2 border-0 bg-[repeating-linear-gradient(90deg,var(--line-strong)_0_6px,transparent_6px_10px)]" />
   ),
   code: ({ children }) => (
-    <code className="border border-line bg-raised px-1 py-px text-[0.92em] text-yellow">{children}</code>
+    // long identifiers / hashes wrap instead of pushing the page sideways on phones
+    <code className="border border-line bg-raised px-1 py-px text-[0.92em] text-yellow [overflow-wrap:anywhere]">
+      {children}
+    </code>
   ),
   pre: ({ children }) => {
     if (!isValidElement<{ className?: string; children?: unknown }>(children)) return <pre>{children}</pre>;

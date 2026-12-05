@@ -9,7 +9,7 @@ import { Materialize } from "@/components/materialize";
 import { PostKeys } from "@/components/post-keys";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/content/site";
-import { findLocal, fmtDate, local, type LocalEntry } from "@/content/writing";
+import { findLocal, fmtDate, local, posts, stash, type LocalEntry } from "@/content/writing";
 
 // prerender every post. cache components needs at least one param; the
 // placeholder (and any unknown slug) hits notFound() below.
@@ -52,7 +52,7 @@ function Neighbour({ e, dir }: { e?: LocalEntry; dir: "prev" | "next" }) {
   if (!e) return <div aria-hidden className="hidden sm:block" />;
   const Icon = dir === "prev" ? ArrowLeft : ArrowRight;
   return (
-    <Link href={`/blog/${e.slug}`} className={`group block outline-none ${dir === "next" ? "sm:text-right" : ""}`}>
+    <Link href={`/blog/${e.slug}`} className={`group block min-w-0 outline-none ${dir === "next" ? "sm:text-right" : ""}`}>
       <Shard className="group-hover:bg-accent/80 group-focus-visible:bg-accent" bodyClassName="px-4 py-3">
         <span className={`hud-label flex items-center gap-1.5 text-faint ${dir === "next" ? "sm:justify-end" : ""}`}>
           {dir === "prev" && <Icon className="size-3" strokeWidth={1.5} aria-hidden />}
@@ -71,7 +71,9 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   if (!e) notFound();
 
   const { default: Body } = await import(`@/content/posts/${slug}.mdx`);
-  const i = local.indexOf(e);
+  // older/newer stay within the same shelf: posts link to posts, stash pages to stash pages
+  const shelf = local.filter((x) => (x.kind === "post") === (e.kind === "post"));
+  const i = shelf.indexOf(e);
   const minutes = readMinutes(slug);
   const file = `~/blog/${slug}.mdx`;
 
@@ -86,7 +88,11 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           <span className="truncate text-muted">less {file}</span>
         </span>
         <span className="hud-label text-faint">
-          {e.kind} · {code("TX", local.length - i)}
+          {/* same numbering as the blog window: TX-nn for posts, STH-nn for the stash */}
+          {e.kind} ·{" "}
+          {e.kind === "post"
+            ? code("TX", posts.length - posts.indexOf(e))
+            : code("STH", stash.indexOf(e) + 1)}
         </span>
       </div>
 
@@ -144,10 +150,10 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
                 {site.email}
               </a>
             </p>
-            {(local[i + 1] || local[i - 1]) && (
+            {(shelf[i + 1] || shelf[i - 1]) && (
               <nav aria-label="more posts" className="mt-8 grid gap-4 sm:grid-cols-2">
-                <Neighbour e={local[i + 1]} dir="prev" />
-                <Neighbour e={local[i - 1]} dir="next" />
+                <Neighbour e={shelf[i + 1]} dir="prev" />
+                <Neighbour e={shelf[i - 1]} dir="next" />
               </nav>
             )}
           </footer>

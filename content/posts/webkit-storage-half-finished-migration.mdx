@@ -1,0 +1,164 @@
+> **Status:** confirmed in the newest public Apple OSS source and reproduced on a real build. **Already fixed in WebKit trunk (Aug 2026)**. This is a research write-up, not a live-vulnerability disclosure.
+
+## TL;DR
+
+While auditing the newest public open-source WebKit drop (`WebKit-7624.2.5.11.4`), I
+found that the network process resolved two kinds of client-supplied storage
+identifiers — `FileSystemHandleIdentifier` (Origin Private File System) and
+`DOMCacheIdentifier` (Cache Storage) — through process-global tables **without
+checking that the caller owned the object**. A WebContent process that an attacker
+had already compromised could forge or guess another origin's identifier and read,
+write, or delete that origin's private files and cached responses.
+
+I verified it by reading every handler, then reproduced it end-to-end on an Apple
+M5: on the unfixed revision the attack succeeds (`FAIL:access-granted`); with Apple's
+fix it's denied (`PASS:access-denied`).
+
+The twist: Apple had **already fixed this** in WebKit trunk back in August 2026
+(rdar://176773267, rdar://176470206). What I actually caught was the public
+*source tarball* lagging trunk, plus a clean illustration of a bug class and why one
+sibling subsystem was safe when two weren't.
+
+## The setup
+
+WebKit is multi-process. Web pages run in sandboxed **WebContent** processes; a
+single **network process** serves storage (OPFS, Cache Storage, IndexedDB, Web
+Storage) to all of them. The security model explicitly assumes a WebContent process
+can be compromised — that's the whole point of splitting them out. So any request
+crossing from WebContent into the network process is crossing a trust boundary, and
+the network process has to treat the identifiers in those requests as hostile.
+
+I was sweeping for one specific smell: **a lookup keyed by a client-supplied
+identifier, in a table shared across connections, with no check that the identifier
+belongs to the caller.** If the identifiers are also *guessable*, you don't even
+need to steal one.
+
+## Pulling the thread
+
+The FileSystem handlers in `NetworkStorageManager` resolve a handle like this:
+
+```cpp
+// FileSystemStorageHandleRegistry.cpp
+FileSystemStorageHandle* FileSystemStorageHandleRegistry::getHandle(FileSystemHandleIdentifier id)
+{ return m_handles.get(id); }     // one global map, no notion of who's asking
+```
+
+Then the handler acts on it — `getFile` reads the file's host path,
+`createSyncAccessHandle` opens it for full read/write, `getHandleNames` enumerates a
+directory, `removeEntry` deletes. And here's the part that made it obvious this
+wasn't an oversight in one spot: **13 of the 16** handle-keyed handlers don't even
+*receive* the caller's connection object. They structurally *can't* check who's
+calling, because the identity never reaches them.
+
+Are the identifiers guessable? Yes — `FileSystemHandleIdentifier` is an
+`AtomicObjectIdentifier`, minted by a process-wide counter:
+
+```cpp
+// WTF/wtf/ObjectIdentifier.cpp
+static std::atomic<uint64_t> current;
+return ++current;
+```
+
+So an attacker doesn't need to intercept anything; small integers enumerate other
+origins' live handles.
+
+Cache Storage had the identical shape — `CacheStorageRegistry::cache(DOMCacheIdentifier)`
+is another bare global `get`, feeding `RetrieveRecords` (read), `PutRecords`
+(write/poison), and `RemoveCache` (delete).
+
+## The detail that turned a hunch into a finding
+
+The thing that convinced me this was a genuine gap and not some higher-level
+protection I'd missed: **IndexedDB, right next door, does it correctly.**
+
+```cpp
+// IDBStorageRegistry.cpp
+MESSAGE_CHECK_WITH_RETURN_VALUE(identifier.connectionIdentifier(), ipcConnection, nullptr);
+if (RefPtr databaseConnection = transaction->databaseConnection())
+    MESSAGE_CHECK_WITH_RETURN_VALUE(isValidConnectionForIPC(*databaseConnection, ipcConnection), ipcConnection, nullptr);
+```
+
+That's exactly the ownership check FileSystem and DOMCache were missing. Same file,
+same author style, same threat model — one subsystem bound the lookup to the
+connection, the other two didn't. That's the signature of a *migration in progress*:
+someone had been hardening these subsystems one at a time, and the snapshot I was
+reading caught it halfway.
+
+## Proving it for real
+
+Source reading is persuasive but not proof. WebKit ships a built-in **IPC Testing
+API** that, in Debug/ASan builds, lets a test page send raw IPC messages — the
+supported way to stand in for a compromised WebContent without writing a renderer
+exploit. (It's compiled *out* of release Safari, which is why you can't poke this
+from a normal web page — more on that below.)
+
+I built two adjacent upstream revisions on an M5 and ran one regression test against
+each:
+
+- the **parent** of Apple's fix (same unfixed state as the OSS baseline), and
+- **the fix itself**.
+
+The test has a victim page at `https://good.example/` create an OPFS file and, by
+listing its own directory, emit the IPC that carries its `FileSystemHandleIdentifier`;
+the harness captures that id. Then an attacker page at `https://bad.example/` — a
+different origin, confirmed to be a different WebContent process — replays the id in a
+forged directory-listing request straight to the network process.
+
+```text
+Unfixed (df95fbb390cb):  FAIL:access-granted   ← bad.example read good.example's OPFS listing
+Fixed   (07d83d0d699e):  PASS:access-denied
+```
+
+That's the cross-origin read happening on a real build, and disappearing under the
+fix. Exactly the before/after you want.
+
+## The responsible part: this was already fixed
+
+Before getting excited about "a WebKit storage bug," I checked provenance — and this
+is the part that matters for honesty:
+
+- Apple fixed it in trunk on **2026-08-13**: `07d83d0d699e` "Validate connection
+  access to FileSystem storage with `FileSystemHandleIdentifier`" (rdar://176773267)
+  and `5d1be2cedef6` for DOMCache (rdar://176470206). Site validation was turned on
+  by default shortly after (`df8786e8b6a8`).
+- The commit messages themselves describe the impact ("forge
+  `FileSystemHandleIdentifier` and access data from other origins").
+- IndexedDB's version of the fix predates my baseline (`d85455322dae`, 2026-05-24) —
+  which is exactly why IDB was already safe.
+
+So this is **not a zero-day**. It's Apple's own, publicly-committed, months-old fix.
+What I actually documented is that the public *open-source release tarball* lags
+trunk and didn't yet carry the August fixes, and — more interestingly — the anatomy
+of the bug class with a clean control case.
+
+And you can't check shipping Safari behaviorally from JavaScript: OPFS is per-origin
+by API (you only ever get your *own* root), there's no JS surface that accepts a raw
+handle identifier, and the IPC Testing API isn't in release builds. The forgery is
+the whole attack, and it lives below the web platform.
+
+## Takeaways
+
+- **Look for migrations, not just bugs.** The strongest signal here wasn't a crash —
+  it was *inconsistency*: three sibling subsystems, one hardened, two not. Diffing
+  behavior across siblings finds the ones left behind.
+- **Guessable identifiers are an authorization problem.** A monotonic counter used as
+  a capability, with no ownership binding, is the whole vulnerability.
+- **Check provenance early.** Confirming the fix's existence and date is what kept a
+  good finding from becoming an embarrassing "zero-day" claim about someone's own
+  published patch.
+- **Reproduce with the vendor's own tools when you can.** Apple shipped the regression
+  test; running it against the unfixed parent is cleaner, and more honest, than a
+  bespoke exploit.
+
+## References
+
+| Commit | rdar | Date | What |
+|---|---|---|---|
+| `07d83d0d699eedc4e80908d99470a5fca06acdc8` | rdar://176773267 | 2026-08-13 | FileSystem connection-access check + regression test |
+| `5d1be2cedef6f18889a7c6bb55899aed91c7f16f` | rdar://176470206 | 2026-08-13 | DOMCache connection-access check |
+| `df8786e8b6a8` | rdar://172706201 | 2026-08-21 | Storage site validation on by default |
+| `d85455322dae` | — | 2026-05-24 | IndexedDB identifier-confusion fix (the control case) |
+
+Audited baseline: `WebKit-7624.2.5.11.4` (apple-oss-distributions). The full
+vendor-style advisory, with every handler and line reference, is
+[WEBKIT-002](/blog/webkit-002-advisory).

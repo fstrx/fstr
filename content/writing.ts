@@ -27,6 +27,15 @@ export type LocalEntry = Base & { slug: string };
 const entries: Entry[] = [
   {
     kind: "post",
+    slug: "webkit-storage-half-finished-migration",
+    title: "A half-finished security migration in WebKit's storage layer",
+    date: "2026-12-05",
+    summary:
+      "How a guessable identifier let one origin read another origin's private files, and how I confirmed it was real, then found Apple had already fixed it.",
+    tags: ["security", "webkit", "research"],
+  },
+  {
+    kind: "post",
     slug: "rust-is-memory-safe-your-secrets-arent",
     title: "Rust is memory safe. Your secrets aren't.",
     date: "2026-12-02",
@@ -44,6 +53,14 @@ const entries: Entry[] = [
   },
 
   // ── the stash: other stuff ───────────────────────────────
+  {
+    kind: "writeup",
+    slug: "webkit-002-advisory",
+    title: "WEBKIT-002: cross-origin storage access via forged identifiers",
+    date: "2026-12-05",
+    summary: "the vendor-style advisory behind the webkit post: every handler, line reference and commit.",
+    tags: ["webkit", "advisory"],
+  },
   {
     kind: "config",
     title: "source for this site",

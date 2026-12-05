@@ -31,7 +31,13 @@ const RUST_KEYWORDS = new Set([
   "self", "Self", "super", "unsafe", "static", "const", "for", "in", "while", "loop", "match",
   "if", "else", "return", "as", "where", "move", "ref", "dyn", "async", "await", "extern",
 ]);
-const CONSTANTS = new Set(["true", "false", "null", "undefined", "None", "Some", "Ok", "Err"]);
+/** for ```cpp blocks in posts */
+const CPP_KEYWORDS = new Set([
+  "auto", "bool", "break", "case", "class", "const", "constexpr", "continue", "default", "delete",
+  "do", "else", "enum", "for", "if", "inline", "namespace", "new", "private", "protected", "public",
+  "return", "static", "struct", "switch", "template", "this", "typename", "using", "virtual", "void", "while",
+]);
+const CONSTANTS = new Set(["true", "false", "null", "undefined", "None", "Some", "Ok", "Err", "nullptr", "nullopt"]);
 const BUILTIN_TYPES = new Set(["string", "number", "boolean", "Record", "Array"]);
 
 const RULES: [kind: "comment" | "string" | "number" | "ident" | "space" | "punct", re: RegExp][] = [
@@ -117,8 +123,8 @@ function tokenizeTxtLine(line: string): Token[] {
   return [{ type: "property", value: m[1] }, { type: "punct", value: m[2] }, value];
 }
 
-export function highlight(source: string, lang: "ts" | "txt" | "rust" = "ts"): Token[][] {
+export function highlight(source: string, lang: "ts" | "txt" | "rust" | "cpp" = "ts"): Token[][] {
   if (lang === "txt") return source.split("\n").map(tokenizeTxtLine);
-  const kw = lang === "rust" ? RUST_KEYWORDS : KEYWORDS;
+  const kw = lang === "rust" ? RUST_KEYWORDS : lang === "cpp" ? CPP_KEYWORDS : KEYWORDS;
   return source.split("\n").map((l) => tokenizeLine(l, kw));
 }
