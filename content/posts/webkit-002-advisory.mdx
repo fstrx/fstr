@@ -5,11 +5,21 @@
 | Reporter | fstr (authorized local source-level audit), with help from a Claude Code session |
 | Date | 2026-12-05 |
 
+This was found independently during a casual source audit of the OSS tag
+[`WebKit-7624.2.5.11.4`](https://github.com/apple-oss-distributions/WebKit/tree/WebKit-7624.2.5.11.4) (snapshot `2a36545b`) on 2026-12-05. I noticed the
+shared storage registries accept client-supplied identifiers without checking the
+sending connection's authority, went upstream the same day to check whether it was
+already known, and found Apple had landed fixes between August and December, most
+recently [`5d13c1c5e354`](https://github.com/WebKit/WebKit/commit/5d13c1c5e35412bc2e92eaeeced8d5fc4bc04c6b) on 2026-12-02. This write-up is therefore an independent
+rediscovery and analysis of an already-fixed issue, not a disclosure of a new
+vulnerability. No report to Apple was needed; there is no CVE and no user action
+required.
+
 The story version of this finding is [A half-finished security migration in WebKit's storage layer](/blog/webkit-storage-half-finished-migration).
 
 ## 1. Summary
 
-In the newest public Apple open-source WebKit drop (**`WebKit-7624.2.5.11.4`**), the
+In the public Apple open-source WebKit tag I audited ([**`WebKit-7624.2.5.11.4`**](https://github.com/apple-oss-distributions/WebKit/tree/WebKit-7624.2.5.11.4)), the
 network process's `NetworkStorageManager` resolves client-supplied storage
 identifiers — `FileSystemHandleIdentifier` (Origin Private File System) and
 `DOMCacheIdentifier` (Cache Storage) — through process-global registries **without
@@ -23,10 +33,10 @@ The identifiers are monotonically-increasing counters (`AtomicObjectIdentifier`)
 so they are guessable, not just stealable.
 
 This is the authorization-bypass class (CWE-639 / CWE-862). It is **already fixed in
-WebKit trunk** — commits `07d83d0d699e` (rdar://176773267, FileSystem) and
-`5d1be2cedef6` (rdar://176470206, DOMCache), both 2026-08-13 — but those fixes are
-**not present in any public Apple OSS release tag shipped to date**. Indexed DB
-received the equivalent fix earlier (`d85455322dae`, 2026-05-24, pre-baseline) and
+WebKit trunk** — commits [`07d83d0d699e`](https://github.com/WebKit/WebKit/commit/07d83d0d699eedc4e80908d99470a5fca06acdc8) (rdar://176773267, FileSystem) and
+[`5d1be2cedef6`](https://github.com/WebKit/WebKit/commit/5d1be2cedef6f18889a7c6bb55899aed91c7f16f) (rdar://176470206, DOMCache), both 2026-08-13; the rdar numbers are Apple-internal radars, not publicly linkable — but
+those fixes are **not present in the OSS tag I audited** (tagged 2026-06-05). Indexed DB
+received the equivalent fix earlier ([`d85455322dae`](https://github.com/WebKit/WebKit/commit/d85455322dae47dcb4235d0ca0dce0fee75a0fb5), 2026-05-24, pre-baseline) and
 is **not** affected; it is the control case that shows the other two subsystems were
 simply left behind.
 
@@ -36,12 +46,18 @@ simply left behind.
 |---|---|
 | Component | WebKit NetworkProcess |
 | File | `Source/WebKit/NetworkProcess/storage/NetworkStorageManager.cpp` (+ `FileSystemStorageHandleRegistry.cpp`, `CacheStorageRegistry.cpp`) |
-| Baseline audited | `WebKit-7624.2.5.11.4` (apple-oss-distributions, commit `2a36545b`) |
-| Not affected | IndexedDB paths (connection-checked since `d85455322dae`) |
+| Baseline audited | [`WebKit-7624.2.5.11.4`](https://github.com/apple-oss-distributions/WebKit/tree/WebKit-7624.2.5.11.4) (apple-oss-distributions, commit `2a36545b`) |
+| Not affected | IndexedDB paths (connection-checked since [`d85455322dae`](https://github.com/WebKit/WebKit/commit/d85455322dae47dcb4235d0ca0dce0fee75a0fb5)) |
 
 ## 3. Severity and impact
 
-**Medium–High**, conditional on a prior WebContent compromise.
+**Medium–High**, a qualitative estimate (not a CVSS score), conditional on a prior
+WebContent compromise.
+
+**Demonstrated at runtime:** cross-origin directory enumeration (Apple M5, arm64
+Debug build, 2026-12-05). The remaining effects — file read/write, deletion, moving
+entries, and all Cache Storage operations — are established by source inspection of
+the fix commits, not executed.
 
 - **Threat model:** WebKit's security model explicitly treats the WebContent
   (WebProcess) as potentially compromised — renderer bugs are chained to escape the
@@ -119,7 +135,7 @@ if (RefPtr databaseConnection = transaction->databaseConnection())
 ```
 
 This is exactly the check FileSystem and DOMCache lack. IDB received it on
-2026-05-24 (`d85455322dae`, "IndexedDB Connection/Transaction Identifier
+2026-05-24 ([`d85455322dae`](https://github.com/WebKit/WebKit/commit/d85455322dae47dcb4235d0ca0dce0fee75a0fb5), "IndexedDB Connection/Transaction Identifier
 Confusion") — before the baseline — which is why the baseline ships a *half-finished*
 migration: one subsystem fixed, two not.
 
@@ -131,8 +147,8 @@ the fix) against two upstream revisions on a Mac:
 
 | Revision | State | Result |
 |---|---|---|
-| `df95fbb390cb` (fix's parent, + test only) — same unfixed state as the OSS baseline | **unfixed** | test **FAILS**, alert `FAIL:access-granted` (cross-origin read succeeded) |
-| `07d83d0d699e` | **fixed** | test **PASSES**, alert `PASS:access-denied` |
+| [`df95fbb390cb`](https://github.com/WebKit/WebKit/commit/df95fbb390cb4d73277d3c40251d322473385b84) (fix's parent, + test only) — same unfixed state as the OSS baseline | **unfixed** | test **FAILS**, alert `FAIL:access-granted` (cross-origin read succeeded) |
+| [`07d83d0d699e`](https://github.com/WebKit/WebKit/commit/07d83d0d699eedc4e80908d99470a5fca06acdc8) | **fixed** | test **PASSES**, alert `PASS:access-denied` |
 
 **Executed 2026-12-05** (Apple M5, macOS SDK 27.2, `arm64`, Debug build). Observed
 exactly as predicted:
@@ -164,10 +180,10 @@ shown above (verified in-tree).
 ## 7. Remediation (matches upstream)
 
 1. Bind every identifier lookup to the sending connection — add
-   `canConnectionAccessFileSystemHandle(connection, handle)` (as `07d83d0d699e`) and
-   the DOMCache equivalent (`5d1be2cedef6`), enforced with `MESSAGE_CHECK`.
-2. Enable storage site validation by default (`df8786e8b6a8`, 2026-08-21) and type
-   client origins as untrusted (`b15cc993bc6c`).
+   `canConnectionAccessFileSystemHandle(connection, handle)` (as [`07d83d0d699e`](https://github.com/WebKit/WebKit/commit/07d83d0d699eedc4e80908d99470a5fca06acdc8)) and
+   the DOMCache equivalent ([`5d1be2cedef6`](https://github.com/WebKit/WebKit/commit/5d1be2cedef6f18889a7c6bb55899aed91c7f16f)), enforced with `MESSAGE_CHECK`.
+2. Enable storage site validation by default ([`df8786e8b6a8`](https://github.com/WebKit/WebKit/commit/df8786e8b6a8fabb2ad9574914a4f33117f8950e), 2026-08-21) and type
+   client origins as untrusted ([`b15cc993bc6c`](https://github.com/WebKit/WebKit/commit/b15cc993bc6c58b4a70df1c668c7f5505badabdc)).
 3. Validate the `ClientOrigin` on every origin-keyed handler.
 
 Because the fixes exist in trunk, the concrete action for the OSS distribution is to
@@ -177,12 +193,14 @@ Because the fixes exist in trunk, the concrete action for the OSS distribution i
 
 | Commit | rdar | Date | Effect |
 |---|---|---|---|
-| `07d83d0d699eedc4e80908d99470a5fca06acdc8` | rdar://176773267 | 2026-08-13 | FileSystem: `canConnectionAccessFileSystemHandle` + regression test |
-| `5d1be2cedef6f18889a7c6bb55899aed91c7f16f` | rdar://176470206 | 2026-08-13 | DOMCache: connection access validation |
-| `df8786e8b6a8` | rdar://172706201 | 2026-08-21 | Storage site validation on by default |
-| `b15cc993bc6c58b4a70df1c668c7f5505badabdc` | — | 2026-11-19 | Origins typed `IPC::Untrusted` |
-| `5d13c1c5e35412bc2e92eaeeced8d5fc4bc04c6b` | — | 2026-12-02 | Checks moved into IPC validators |
-| `d85455322dae` (control) | — | 2026-05-24 | IndexedDB identifier confusion fix (why IDB is safe) |
+| [`07d83d0d699eedc4e80908d99470a5fca06acdc8`](https://github.com/WebKit/WebKit/commit/07d83d0d699eedc4e80908d99470a5fca06acdc8) | rdar://176773267 | 2026-08-13 | FileSystem: `canConnectionAccessFileSystemHandle` + regression test |
+| [`5d1be2cedef6f18889a7c6bb55899aed91c7f16f`](https://github.com/WebKit/WebKit/commit/5d1be2cedef6f18889a7c6bb55899aed91c7f16f) | rdar://176470206 | 2026-08-13 | DOMCache: connection access validation |
+| [`df8786e8b6a8`](https://github.com/WebKit/WebKit/commit/df8786e8b6a8fabb2ad9574914a4f33117f8950e) | rdar://172706201 | 2026-08-21 | Storage site validation on by default |
+| [`b15cc993bc6c58b4a70df1c668c7f5505badabdc`](https://github.com/WebKit/WebKit/commit/b15cc993bc6c58b4a70df1c668c7f5505badabdc) | — | 2026-11-19 | Origins typed `IPC::Untrusted` |
+| [`5d13c1c5e35412bc2e92eaeeced8d5fc4bc04c6b`](https://github.com/WebKit/WebKit/commit/5d13c1c5e35412bc2e92eaeeced8d5fc4bc04c6b) | — | 2026-12-02 | Checks moved into IPC validators |
+| [`d85455322dae`](https://github.com/WebKit/WebKit/commit/d85455322dae47dcb4235d0ca0dce0fee75a0fb5) (control) | — | 2026-05-24 | IndexedDB identifier confusion fix (why IDB is safe) |
+
+rdar numbers are Apple-internal radars, not publicly linkable.
 
 ## 9. Scope and honesty notes
 
@@ -191,7 +209,8 @@ Because the fixes exist in trunk, the concrete action for the OSS distribution i
   (§6) on an Apple M5 — the unfixed revision grants cross-origin OPFS access
   (`FAIL:access-granted`), the fix denies it (`PASS:access-denied`).
 - This advisory is scoped to the **public OSS source**. It does **not** assert the
-  gap is live in current shipping Safari, whose build almost certainly already
-  carries the Aug-2026 fixes. The finding's value is (a) the OSS release tags lag the
-  fix, and (b) the verified anatomy of the bug class and its IDB control case.
+  gap is live in current shipping Safari; I didn't check which fixes shipping Safari
+  carries, and it can't be tested from JavaScript. The finding's value is (a) the OSS
+  tag I audited predates the fix, and (b) the verified anatomy of the bug class and
+  its IDB control case.
 - No weaponized exploit was produced; the reproduction is Apple's own regression test.
